@@ -3,6 +3,7 @@
 //
 
 #include <stdlib.h>
+#include <stdio.h>
 #include <assert.h>
 #include <string.h>
 #include "linked_list.h"
@@ -180,12 +181,57 @@ extern void * ll_remove(linked_list_t *list, ll_node_t *node) {
  * Your code below
  ************************************************************************/
 
-extern unsigned int ll_overlap(linked_list_t *list1, linked_list_t *list2, 
-                               int (*compare)(void *, void*)) {
-   // Your Code Here
+extern unsigned int ll_overlap(linked_list_t *list1, linked_list_t *list2,int (*compare)(void *, void*)) {
+
+    assert(list1);
+    assert(list2);
+
+    if (list1->head != NULL && list2->head == NULL) {
+        return 0;
+    }
+    unsigned int overlap = 0;
+    ll_node_t *curr1 = list1->head;
+    ll_node_t *curr2 = list2->head;
+    int noMatch = 0;
+
+    while (curr1 != NULL && curr2 != NULL) {
+
+        if(compare(curr1->item, curr2->item) == 0) {
+            overlap++;
+           curr2= curr2->next;
+           curr1 = curr1->next;
+        }
+        else {
+            if (overlap > 0 && !noMatch) {
+                overlap = 0;
+                curr2 = list2->head;
+                noMatch = 1;
+            }
+            if(!noMatch) {
+                curr1 = curr1->next;
+            }
+        }
+    }
+    return overlap;
 }
 
-extern void ll_splice(linked_list_t *list1, linked_list_t *list2, 
-                      unsigned int overlap) {
-   // Your Code Here
+extern void ll_splice(linked_list_t *list1, linked_list_t *list2,unsigned int overlap) {
+
+    assert(list2);
+    assert(list1);
+    ll_node_t *current = list1->tail;
+    ll_node_t *current2 = list2->head;
+    for (int i = 0; i < overlap && current2 != NULL; i++) {// jumps above the overlap
+        current2 = current2->next;
+    }
+
+    while (current2 != NULL ) {
+        ll_add_back(list1,current2->item);
+        if(current!=NULL) {
+            current = current->next;
+        }
+        ll_node_t *tmp = current2;
+        current2 = current2->next;
+        ll_remove(list2, tmp);
+    }
 }
