@@ -30,10 +30,11 @@ int main() {
     unsigned int overlap = 0;
     unsigned int maxOverlap = overlap;
     char word[100];
-    char prev[100];
 
     scanf("%s", word);
     while (strcmp(word, "EOS") != 0) {
+
+        //takes input one by one and saves it into a linked list and stores that linked list into anpther linked list L
 
         segment = ll_new();
         while (strcmp(word, "EOS") != 0) {
@@ -47,13 +48,16 @@ int main() {
 
     while(ll_size(L)>=1) {
 
+        //extracts T from L goes through S from L and then checks if overlap(T,L) or overlap(L,T) is greater
+        //then splices it in
+
 
         if(ll_size(L)==1){
             print(L);
             break;
         }
         T = ll_remove_front(L);
-        linked_list_t *S = ll_new();
+        linked_list_t *S ;
         ll_node_t *curr = L->head;
         ll_node_t *saveCurr ;
         while (ll_size(L) > 0) {
